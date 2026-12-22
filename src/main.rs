@@ -1,6 +1,7 @@
 use regex::Regex;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 fn check_folder(path: &Path) -> Result<(), String> {
     if !path.is_dir() {
@@ -89,4 +90,45 @@ fn main() {
     };
 
     println!("Dossier d'enregistrement : {}", folder.display());
+
+    if let Err(e) = telecharger(valid_link, &folder, format) {
+        eprintln!("Erreur : {e}");
+    } else {
+        println!("Terminé !");
+    }
+
+}
+
+fn telecharger(url: &str, dossier_sortie: &Path, choise: &str) -> Result<(), String> {
+    let mut cmd = Command::new("yt-dlp");
+
+    let output_template = dossier_sortie.join("%(title)s.%(ext)s");
+    cmd.arg("-o").arg(output_template);
+
+    if choise == "mp3" {
+        cmd.args([
+            "-x",
+            "--audio-format", "mp3",
+            "--audio-quality", "0",
+            "--add-metadata",
+        ]);
+    } else {
+        cmd.args([
+            "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+            "--merge-output-format", "mp4",
+        ]);
+    }
+
+    cmd.arg(url);
+
+
+    let status = cmd
+        .status()
+        .map_err(|e| format!("Impossible de lancer yt-dlp (est-il installé ?) : {}", e))?;
+
+    if status.success() {
+        Ok(())
+    } else {
+        Err("yt-dlp a retourné une erreur.".to_string())
+    }
 }
