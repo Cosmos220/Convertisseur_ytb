@@ -2,6 +2,8 @@ mod deps;
 mod downloader;
 mod input;
 
+use std::path::PathBuf;
+
 fn main() {
     let missing = deps::missing_tools();
     if !missing.is_empty() {
@@ -10,29 +12,36 @@ fn main() {
         return;
     }
 
-    let Some(valid_link) = input::ask_link() else {
-        eprintln!("Annulé.");
-        return;
-    };
+    println!("Échap pour quitter.");
 
-    let Some(format) = input::ask_format() else {
-        eprintln!("Annulé.");
-        return;
-    };
+    // Demandé au premier téléchargement, puis réutilisé
+    let mut folder: Option<PathBuf> = None;
 
-    println!("\nPrêt à convertir : {valid_link}");
-    println!("Format sélectionné : {}", format.as_str());
+    loop {
+        let Some(link) = input::ask_link() else {
+            break;
+        };
 
-    let Some(folder) = input::choose_folder() else {
-        eprintln!("Aucun dossier choisi, arrêt.");
-        return;
-    };
+        let Some(format) = input::ask_format() else {
+            break;
+        };
 
-    println!("Dossier d'enregistrement : {}", folder.display());
+        if folder.is_none() {
+            folder = input::choose_folder();
+        }
+        let Some(directory) = &folder else {
+            eprintln!("Aucun dossier choisi.");
+            break;
+        };
 
-    if let Err(e) = downloader::telecharger(&valid_link, &folder, format) {
-        eprintln!("Erreur : {e}");
-    } else {
-        println!("Terminé !");
+        println!("Dossier d'enregistrement : {}", directory.display());
+
+        // Une erreur n'arrête pas le programme : on passe au lien suivant
+        match downloader::telecharger(&link, directory, format) {
+            Ok(()) => println!("Terminé !\n"),
+            Err(e) => eprintln!("Erreur : {e}\n"),
+        }
     }
+
+    println!("Au revoir.");
 }
