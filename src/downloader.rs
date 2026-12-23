@@ -21,20 +21,25 @@ pub fn telecharger(url: &str, dossier_sortie: &Path, format: Format) -> Result<(
 
     let output_template = dossier_sortie.join("%(title)s.%(ext)s");
     cmd.arg("-o").arg(output_template);
+    cmd.arg("--no-playlist");
 
     match format {
         Format::Mp3 => {
             cmd.args([
                 "-x",
-                "--audio-format", "mp3",
-                "--audio-quality", "0",
+                "--audio-format",
+                "mp3",
+                "--audio-quality",
+                "0",
                 "--add-metadata",
             ]);
         }
         Format::Mp4 => {
             cmd.args([
-                "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-                "--merge-output-format", "mp4",
+                "-f",
+                "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+                "--merge-output-format",
+                "mp4",
             ]);
         }
     }
