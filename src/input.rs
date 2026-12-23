@@ -1,6 +1,6 @@
 use crate::downloader::Format;
 use inquire::validator::Validation;
-use inquire::{Select, Text};
+use inquire::{Confirm, Select, Text};
 use regex::Regex;
 use std::path::{Path, PathBuf};
 
@@ -25,13 +25,29 @@ pub fn ask_link() -> Option<String> {
         .map(|link| link.trim().to_string())
 }
 
-pub fn ask_format() -> Option<Format> {
+pub fn ask_format(previous: Option<Format>) -> Option<Format> {
+    let cursor = match previous {
+        Some(Format::Mp4) => 1,
+        _ => 0,
+    };
+
     Select::new("Format :", vec![Format::Mp3, Format::Mp4])
+        .with_starting_cursor(cursor)
         .prompt()
         .ok()
 }
 
-pub fn choose_folder() -> Option<PathBuf> {
+pub fn choose_folder(previous: Option<&Path>) -> Option<PathBuf> {
+    // Le dossier mémorisé n'est proposé que s'il est toujours utilisable
+    if let Some(folder) = previous
+        && check_folder(folder).is_ok()
+    {
+        let question = format!("Utiliser le dossier {} ?", folder.display());
+        if Confirm::new(&question).with_default(true).prompt().ok()? {
+            return Some(folder.to_path_buf());
+        }
+    }
+
     if let Some(folder) = rfd::FileDialog::new()
         .set_title("Dossier d'enregistrement")
         .pick_folder()

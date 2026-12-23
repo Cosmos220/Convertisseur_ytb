@@ -4,7 +4,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+dirs = "7.0.0"
 inquire = "0.9.5"
 regex = "1.13.2"
 rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
 tempfile = "3.27.0"
+toml = "1.2.3"
