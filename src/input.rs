@@ -36,7 +36,9 @@ pub fn ask_format() -> Option<Format> {
         println!("\nChoisissez le format de conversion (1. mp3 ou 2. mp4) :");
         choice.clear();
 
-        let bytes_read = io::stdin().read_line(&mut choice).expect("Erreur de lecture");
+        let bytes_read = io::stdin()
+            .read_line(&mut choice)
+            .expect("Erreur de lecture");
         if bytes_read == 0 {
             return None;
         }
@@ -66,7 +68,11 @@ pub fn choose_folder() -> Option<PathBuf> {
         println!("Entrez le chemin du dossier :");
         input.clear();
 
-        if io::stdin().read_line(&mut input).expect("Erreur de lecture") == 0 {
+        if io::stdin()
+            .read_line(&mut input)
+            .expect("Erreur de lecture")
+            == 0
+        {
             return None;
         }
 

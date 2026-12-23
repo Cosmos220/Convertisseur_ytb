@@ -1,7 +1,15 @@
+mod deps;
 mod downloader;
 mod input;
 
 fn main() {
+    let missing = deps::missing_tools();
+    if !missing.is_empty() {
+        eprintln!("Outils introuvables : {}", missing.join(", "));
+        eprintln!("Installez-les et ajoutez-les au PATH, puis relancez.");
+        return;
+    }
+
     let Some(valid_link) = input::ask_link() else {
         eprintln!("Entrée fermée, arrêt.");
         return;
