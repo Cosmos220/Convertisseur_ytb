@@ -11,12 +11,12 @@ fn main() {
     }
 
     let Some(valid_link) = input::ask_link() else {
-        eprintln!("Entrée fermée, arrêt.");
+        eprintln!("Annulé.");
         return;
     };
 
     let Some(format) = input::ask_format() else {
-        eprintln!("Entrée fermée, arrêt.");
+        eprintln!("Annulé.");
         return;
     };
 

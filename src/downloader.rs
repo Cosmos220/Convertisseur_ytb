@@ -56,3 +56,9 @@ pub fn telecharger(url: &str, dossier_sortie: &Path, format: Format) -> Result<(
         Err("yt-dlp a retourné une erreur.".to_string())
     }
 }
+
+impl std::fmt::Display for Format {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}

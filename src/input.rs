@@ -1,54 +1,34 @@
 use crate::downloader::Format;
+use inquire::validator::Validation;
+use inquire::{Select, Text};
 use regex::Regex;
-use std::io;
 use std::path::{Path, PathBuf};
 
 pub fn ask_link() -> Option<String> {
     let re_url = Regex::new(
         r"^https?://(?:(?:www|m|music)\.)?(?:youtube\.com/(?:watch\?.*v=|shorts/|embed/|live/)|youtu\.be/)[a-zA-Z0-9_-]{11}(?:[&?].*)?$",
     )
-        .unwrap();
+    .unwrap();
 
-    let mut link = String::new();
-
-    loop {
-        println!("Entrez un lien :");
-        link.clear();
-
-        let bytes_read = io::stdin().read_line(&mut link).expect("Erreur de lecture");
-        if bytes_read == 0 {
-            return None;
-        }
-
-        let trimmed = link.trim();
-        if re_url.is_match(trimmed) {
-            return Some(trimmed.to_string());
-        }
-
-        println!("Lien invalide, veuillez réessayer avec un lien d'une vidéo youtube.\n");
-    }
+    Text::new("Lien YouTube :")
+        .with_validator(move |input: &str| {
+            if re_url.is_match(input.trim()) {
+                Ok(Validation::Valid)
+            } else {
+                Ok(Validation::Invalid(
+                    "Lien de vidéo YouTube invalide.".into(),
+                ))
+            }
+        })
+        .prompt()
+        .ok()
+        .map(|link| link.trim().to_string())
 }
 
 pub fn ask_format() -> Option<Format> {
-    let mut choice = String::new();
-
-    loop {
-        println!("\nChoisissez le format de conversion (1. mp3 ou 2. mp4) :");
-        choice.clear();
-
-        let bytes_read = io::stdin()
-            .read_line(&mut choice)
-            .expect("Erreur de lecture");
-        if bytes_read == 0 {
-            return None;
-        }
-
-        match choice.trim().to_lowercase().as_str() {
-            "mp3" | "1" => return Some(Format::Mp3),
-            "mp4" | "2" => return Some(Format::Mp4),
-            _ => println!("Choix invalide. Tapez '1. mp3' ou '2. mp4'."),
-        }
-    }
+    Select::new("Format :", vec![Format::Mp3, Format::Mp4])
+        .prompt()
+        .ok()
 }
 
 pub fn choose_folder() -> Option<PathBuf> {
@@ -62,27 +42,20 @@ pub fn choose_folder() -> Option<PathBuf> {
         }
     }
 
-    // Si pas de gestionnaire de fichiers natif : entrée du path à la main
-    let mut input = String::new();
-    loop {
-        println!("Entrez le chemin du dossier :");
-        input.clear();
+    // Repli : saisie à la main
+    Text::new("Chemin du dossier :")
+        .with_validator(|input: &str| match check_folder(&to_path(input)) {
+            Ok(()) => Ok(Validation::Valid),
+            Err(message) => Ok(Validation::Invalid(message.into())),
+        })
+        .prompt()
+        .ok()
+        .map(|input| to_path(&input))
+}
 
-        if io::stdin()
-            .read_line(&mut input)
-            .expect("Erreur de lecture")
-            == 0
-        {
-            return None;
-        }
-
-        // Windows ajoute des guillemets avec « Copier en tant que chemin d'accès »
-        let folder = PathBuf::from(input.trim().trim_matches('"'));
-        match check_folder(&folder) {
-            Ok(()) => return Some(folder),
-            Err(message) => println!("{message}"),
-        }
-    }
+// Windows ajoute des guillemets avec « Copier en tant que chemin d'accès »
+fn to_path(input: &str) -> PathBuf {
+    PathBuf::from(input.trim().trim_matches('"'))
 }
 
 fn check_folder(path: &Path) -> Result<(), String> {
